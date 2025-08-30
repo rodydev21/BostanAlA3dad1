@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم - لعبة بستان الأعداد</title>
+  <!-- رابط لملف التصميم الجديد -->
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <header class="dashboard-header">
+      <h1><i class="fas fa-tachometer-alt"></i> لوحة تحكم المعلم</h1>
+      <p>متابعة حية لتقدم الطلاب في لعبة بستان الأعداد</p>
+    </header>
+
+    <!-- بطاقات الإحصائيات -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="card-icon students">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="card-content">
+          <h3>إجمالي الطلاب</h3>
+          <p id="students-count">0</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="card-icon correct">
+          <i class="fas fa-check"></i>
+        </div>
+        <div class="card-content">
+          <h3>الإجابات الصحيحة</h3>
+          <p id="correct-answers">0</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="card-icon wrong">
+          <i class="fas fa-times"></i>
+        </div>
+        <div class="card-content">
+          <h3>الإجابات الخاطئة</h3>
+          <p id="wrong-answers">0</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="card-icon coins">
+          <i class="fas fa-coins"></i>
+        </div>
+        <div class="card-content">
+          <h3>إجمالي العملات</h3>
+          <p id="total-coins">0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- قسم التحكم والجدول -->
+    <div class="table-container">
+      <div class="table-header">
+        <h2><i class="fas fa-graduation-cap"></i> سجل الطلاب</h2>
+        <div class="controls">
+          <input type="text" id="search-input" placeholder="ابحث عن طالب...">
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="students-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <!-- أضفنا خاصية data-sort لتفعيل الفرز -->
+              <th data-sort="id">
+                هوية الطالب <i class="fas fa-sort"></i>
+              </th>
+              <th data-sort="coins">
+                <i class="fas fa-coins"></i> العملات <i class="fas fa-sort"></i>
+              </th>
+              <th data-sort="correct">
+                <i class="fas fa-check-circle"></i> الصحيحة <i class="fas fa-sort"></i>
+              </th>
+              <th data-sort="wrong">
+                <i class="fas fa-times-circle"></i> الخاطئة <i class="fas fa-sort"></i>
+              </th>
+              <th data-sort="plays">
+                <i class="fas fa-gamepad"></i> المحاولات <i class="fas fa-sort"></i>
+              </th>
+              <th data-sort="lastSeen">
+                <i class="fas fa-clock"></i> آخر ظهور <i class="fas fa-sort"></i>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="students-rows">
+            <!-- سيتم ملء البيانات هنا عبر جافاسكريبت -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- قسم رابط اللعبة والتصفير -->
+    <footer class="dashboard-footer">
+       <div class="game-link-container">
+        <h3><i class="fas fa-link"></i> رابط اللعبة للطلاب</h3>
+        <div class="link-box">
+          <input type="text" id="game-link" readonly>
+          <button id="copy-link" title="نسخ الرابط"><i class="fas fa-copy"></i></button>
+        </div>
+      </div>
+       <button id="reset-counter" class="reset-btn">
+        <i class="fas fa-sync-alt"></i>
+        <span>تصفير جميع الإحصائيات</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+
+  <script src="firebase-config.js"></script>
+  <!-- رابط لملف الجافاسكريبت المحدّث -->
+  <script src="admin.js"></script>
+</body>
+</html>

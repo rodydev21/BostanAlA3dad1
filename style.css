@@ -1,0 +1,276 @@
+/* ============================
+   تصميم لوحة تحكم المعلم
+   ============================ */
+
+:root {
+  --bg-color: #f4f7fc;
+  --primary-text: #333;
+  --secondary-text: #6c757d;
+  --card-bg: #ffffff;
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --border-color: #e9ecef;
+  --primary-color: #4a90e2;
+  --green-color: #28a745;
+  --red-color: #dc3545;
+  --orange-color: #fd7e14;
+}
+
+body {
+  font-family: 'Tajawal', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--primary-text);
+  margin: 0;
+  padding: 20px;
+  direction: rtl;
+}
+
+.dashboard-container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px;
+  background-color: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.dashboard-header {
+  text-align: center;
+  margin-bottom: 30px;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 20px;
+}
+
+.dashboard-header h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.dashboard-header p {
+  font-size: 1.1rem;
+  color: var(--secondary-text);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  background-color: var(--card-bg);
+  border-radius: 10px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border: 1px solid var(--border-color);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.card-icon {
+  font-size: 2rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+}
+
+.card-icon.students { background-color: var(--primary-color); }
+.card-icon.correct { background-color: var(--green-color); }
+.card-icon.wrong { background-color: var(--red-color); }
+.card-icon.coins { background-color: var(--orange-color); }
+
+.card-content h3 {
+  margin: 0 0 5px;
+  font-size: 1rem;
+  color: var(--secondary-text);
+}
+
+.card-content p {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.table-container {
+  background-color: var(--card-bg);
+  border-radius: 10px;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  margin-bottom: 30px;
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.table-header h2 {
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+#search-input {
+  padding: 10px 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-family: 'Tajawal', sans-serif;
+  min-width: 250px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#search-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.students-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+
+.students-table th, .students-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.students-table thead {
+  background-color: #f8f9fa;
+}
+
+.students-table th {
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s;
+}
+
+.students-table th:hover {
+  background-color: #e9ecef;
+}
+
+.students-table th .fa-sort {
+  opacity: 0.3;
+  margin-right: 5px;
+}
+
+.students-table th.sort-asc .fa-sort,
+.students-table th.sort-desc .fa-sort {
+  opacity: 1;
+}
+.students-table th.sort-asc .fa-sort::before {
+  content: "\f0de"; /* fa-sort-up */
+}
+.students-table th.sort-desc .fa-sort::before {
+  content: "\f0dd"; /* fa-sort-down */
+}
+
+
+.students-table tbody tr:nth-child(even) {
+  background-color: #f8f9fa;
+}
+
+.students-table tbody tr:hover {
+  background-color: #e2e6ea;
+}
+
+.dashboard-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 20px;
+}
+
+.game-link-container {
+    flex-grow: 1;
+}
+
+.game-link-container h3 {
+    margin: 0 0 10px;
+    font-size: 1.1rem;
+}
+
+.link-box {
+  display: flex;
+}
+
+#game-link {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 0 8px 8px 0;
+  background-color: #f8f9fa;
+  font-family: monospace;
+  direction: ltr;
+}
+
+#copy-link {
+  padding: 10px 15px;
+  border: 1px solid var(--primary-color);
+  background-color: var(--primary-color);
+  color: white;
+  border-radius: 8px 0 0 8px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+#copy-link:hover {
+  background-color: #357abd;
+}
+
+.reset-btn {
+  background-color: var(--red-color);
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: 'Tajawal', sans-serif;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.reset-btn:hover {
+  background-color: #c82333;
+  transform: translateY(-2px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+    .dashboard-header h1 {
+        font-size: 1.8rem;
+    }
+    .dashboard-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

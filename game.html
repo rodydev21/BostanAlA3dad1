@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>بستان الأعداد</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================
+       إعدادات أساسية ومتغيرات
+       ============================ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    :root {
+      --bg-color-1: #6a11cb;
+      --bg-color-2: #2575fc;
+      --primary-bg: rgba(255, 255, 255, 0.1);
+      --section-bg: rgba(255, 255, 255, 0.15);
+      --border-color: rgba(255, 255, 255, 0.3);
+      --text-color: #ffffff;
+      --text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+      --number-color: #ffeb3b;
+      --red-color: #e57373;
+      --blue-color: #64b5f6;
+      --green-color: #81c784;
+      --transition-speed: 0.4s;
+      --border-radius: 20px;
+    }
+
+    body {
+      padding: 5px;
+      min-height: 100vh;
+      font-family: 'Tajawal', sans-serif;
+      direction: rtl;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--bg-color-1), var(--bg-color-2));
+      background-size: 200% 200%;
+      animation: gradient-animation 15s ease infinite;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    @keyframes gradient-animation {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M10 10 L20 10 L20 20 L10 20 Z M30 10 L40 10 L40 20 L30 20 Z M50 10 L60 10 L60 20 L50 20 Z M70 10 L80 10 L80 20 L70 20 Z M10 30 L20 30 L20 40 L10 40 Z M30 30 L40 30 L40 40 L30 40 Z M50 30 L60 30 L60 40 L50 40 Z M70 30 L80 30 L80 40 L70 40 Z M10 50 L20 50 L20 60 L10 60 Z M30 50 L40 50 L40 60 L30 60 Z M50 50 L60 50 L60 60 L50 60 Z M70 50 L80 50 L80 60 L70 60 Z M10 70 L20 70 L20 80 L10 80 Z M30 70 L40 70 L40 80 L30 80 Z M50 70 L60 70 L60 80 L50 80 Z M70 70 L80 70 L80 80 L70 80 Z'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 80px 80px;
+      animation: moving-pattern 60s linear infinite;
+      z-index: -1;
+    }
+    
+    @keyframes moving-pattern {
+      from { background-position: 0 0; }
+      to { background-position: 1000px 1000px; }
+    }
+    
+    /* ============================
+       الشاشات الكاملة (البداية، التوقف، الاحتفال)
+       ============================ */
+    .fullscreen-overlay {
+        position: fixed; top: 0; left: 0;
+        width: 100%; height: 100%;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(8px);
+        z-index: 2000;
+        transition: opacity 0.5s ease, visibility 0.5s ease;
+        opacity: 1; visibility: visible;
+        padding: 10px;
+    }
+    .fullscreen-overlay.hidden {
+        opacity: 0; visibility: hidden; pointer-events: none;
+    }
+
+    .start-content, .celebration-content { text-align: center; padding: 20px; }
+    .start-title {
+        font-size: clamp(3rem, 10vw, 5rem); color: white;
+        text-shadow: 4px 4px 10px rgba(0,0,0,0.6);
+        margin-bottom: 20px;
+    }
+    .name-input-wrapper {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 50px;
+        padding: 10px 25px;
+        margin-top: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        display: flex; align-items: center;
+    }
+    #player-name {
+        border: none; background: transparent;
+        font-size: 1.5rem; text-align: center;
+        font-family: 'Tajawal', sans-serif;
+        color: #333; width: 200px;
+    }
+    #player-name:focus { outline: none; }
+    #start-btn, .resume-btn, #play-again-btn {
+        padding: 15px 40px; font-size: 1.8rem; font-weight: bold;
+        border: none; border-radius: 50px;
+        background: white; color: var(--bg-color-2);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+        cursor: pointer; transition: all 0.3s ease;
+        animation: buttonPulse 2s infinite;
+        margin-top: 30px;
+    }
+    #start-btn:hover, .resume-btn:hover, #play-again-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    }
+    .pause-icon { font-size: 5rem; color: white; margin-bottom: 20px; }
+
+    .celebration-content h2 { font-size: 2.5rem; color: #ffeb3b; text-shadow: 3px 3px 8px rgba(0,0,0,0.5); }
+    .celebration-content p { font-size: 1.5rem; color: white; margin-bottom: 30px; }
+    .confetti { position: absolute; width: 10px; height: 10px; background: #f00; opacity: 0; animation: confetti-fall 4s ease-out infinite; }
+    @keyframes confetti-fall {
+        0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+    
+    /* ============================
+       عناصر اللعبة الرئيسية
+       ============================ */
+    .game-logo { position: fixed; top: 15px; right: 15px; width: 80px; z-index: 1100; }
+    #mute-btn { position: fixed; top: 15px; left: 15px; width: 40px; height: 40px; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); color: var(--text-color); border-radius: 50%; cursor: pointer; z-index: 1100; font-size: 16px; display: grid; place-items: center; }
+    
+    .game-container {
+      width: 100%; max-width: 500px;
+      margin: auto; padding: 10px;
+      background: var(--primary-bg);
+      backdrop-filter: blur(10px);
+      border-radius: var(--border-radius);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      display: flex; flex-direction: column;
+      transition: opacity 0.5s, visibility 0.5s;
+    }
+    .game-container.hidden { opacity: 0; visibility: hidden; }
+
+    .progress-bar-container { width: 90%; margin: 5px auto 10px; background: rgba(0, 0, 0, 0.2); border-radius: 50px; padding: 4px; position: relative; text-align: center; }
+    #progress-bar { height: 20px; background: linear-gradient(90deg, #81c784, #2ecc71); border-radius: 50px; width: 0%; transition: width 0.5s ease-in-out; }
+    #progress-label { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; color: white; font-weight: bold; font-size: 14px; text-shadow: 1px 1px 2px rgba(0,0,0,0.7); }
+    
+    .top-header { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; margin-bottom: 8px; gap: 5px; }
+    .target-number { text-align: center; flex-shrink: 0; }
+    .target-number h2 { font-size: 16px; margin: 0; }
+    #number-to-build { font-size: 36px; font-weight: 900; color: var(--number-color); animation: pulse 1.5s infinite; }
+    .side-panel { display: flex; align-items: center; gap: 8px; flex-grow: 1; }
+    .side-panel:last-child { justify-content: flex-end; }
+    .coins { position: relative; }
+    .coins img { width: 24px; height: 24px; margin-left: 5px; }
+    .timer-display, .coins { padding: 5px 12px; border-radius: 50px; background: rgba(0,0,0,0.2); display: flex; align-items: center; font-weight: bold; white-space: nowrap;}
+    #pause-btn { background: none; border: none; font-size: 24px; color: white; cursor: pointer; padding: 5px; }
+    
+    .worm-box {
+      background: var(--section-bg); border: 1px solid var(--border-color);
+      border-radius: var(--border-radius); padding: 10px;
+      position: relative; margin-bottom: 10px;
+    }
+    .worm-title { text-align: center; font-size: 18px; font-weight: bold; color: var(--text-color); margin-bottom: 10px; text-shadow: var(--text-shadow); }
+    .worm-container { background: rgba(0, 0, 0, 0.15); border-radius: 8px; padding: 10px; min-height: 240px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 10px; }
+    
+    .worm-area { flex: 1; display: flex; flex-direction: column; }
+    .worm-area-label { font-weight: bold; text-align: center; margin-bottom: 5px; }
+    .worm-counter { position: absolute; padding: 3px 10px; font-size: 16px; font-weight: bold; color: var(--number-color); background: rgba(0, 0, 0, 0.4); border-radius: 12px; }
+    #ones-counter { top: 15px; right: 15px; }
+    #tens-counter { top: 15px; left: 15px; }
+
+    .worm-display-area { flex-grow: 1; width: 100%; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; transition: opacity 0.5s; }
+    
+    #red-worms-container { flex-direction: row; align-items: flex-end; gap: 0px; }
+    .red-worm-group { display: flex; flex-direction: column; align-items: center; }
+    .red-worm-head { width: 35px; height: 35px; background: url('assets/red-worm-head.png') center/contain no-repeat; z-index: 2; }
+    .red-worm-body { display: flex; flex-direction: column; align-items: center; margin-top: -15px; }
+    .worm-piece.red { width: 30px; height: 25px; background-image: url('assets/red-worm-body.png'); margin-top: -15px; }
+
+    .worm-piece { width: 45px; height: 35px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+    #blue-worm-container .worm-piece { margin-left: -30px; }
+    .worm-piece.blue { background-image: url('assets/blue-worm-body.png'); }
+    .worm-piece.blue-head-piece { content: url('assets/blue-worm-head.png'); width: 50px; height: 50px; margin-left: 0; z-index: 2; }
+
+    .worm-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .control-btn { width: 50px; height: 50px; border: none; border-radius: 50%; font-size: 24px; font-weight: bold; color: white; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3); transition: all 0.2s ease; cursor: pointer; }
+    .control-btn.red { background-color: var(--red-color); }
+    .control-btn.blue { background-color: var(--blue-color); }
+    .control-btn:hover { transform: scale(1.1); }
+    
+    .bottom-section { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 10px; }
+    .houses-section { display: flex; justify-content: space-around; width: 100%; }
+    .house-item { width: 80px; height: 80px; }
+    .house { width: 100%; height: 100%; object-fit: contain; }
+
+    .submit-btn { padding: 12px 30px; font-size: 18px; font-weight: bold; background-color: var(--green-color); color: white; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); transition: transform 0.2s ease; }
+    .submit-btn:hover { transform: translateY(-3px); }
+
+    /* ============================
+       التأثيرات البصرية
+       ============================ */
+    .win-particle { position: fixed; top: 50%; left: 50%; border-radius: 50%; pointer-events: none; animation: particle-burst 0.8s ease-out forwards; z-index: 3000; }
+    @keyframes particle-burst { 0% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; } }
+    
+    .flying-coin { position: fixed; width: 25px; height: 25px; background: url('assets/coin.png') center/contain no-repeat; z-index: 3000; transition: all 1s cubic-bezier(0.5, 0, 1, 0.5); }
+
+    .times-up-flash { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(220, 53, 69, 0.5); z-index: 2500; animation: flash-anim 0.7s ease-out forwards; pointer-events: none; }
+    @keyframes flash-anim { from { opacity: 1; } to { opacity: 0; } }
+
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    @keyframes buttonPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    .shake { animation: shake 0.5s ease-in-out; }
+    @keyframes shake { 0%,100%{transform:translateX(0)}10%,30%,50%,70%,90%{transform:translateX(-5px)}20%,40%,60%,80%{transform:translateX(5px)} }
+  </style>
+</head>
+<body>
+
+  <div id="start-screen" class="fullscreen-overlay">
+    <div class="start-content">
+      <h1 class="start-title">بستان الأعداد</h1>
+      <div class="name-input-wrapper">
+          <input type="text" id="player-name" placeholder="اكتب اسمك هنا" maxlength="15">
+      </div>
+      <button id="start-btn">ابدأ اللعبة</button>
+    </div>
+  </div>
+
+  <div id="pause-screen" class="fullscreen-overlay hidden">
+      <i class="fas fa-pause pause-icon"></i>
+      <button class="resume-btn">استئناف</button>
+  </div>
+  
+  <div id="celebration-screen" class="fullscreen-overlay hidden">
+    <div class="celebration-content">
+        <h2>🎉 أحسنت يا <span id="player-name-final"></span>! 🎉</h2>
+        <p>لقد أكملت كل التحديات بنجاح!</p>
+        <button id="play-again-btn">العب مرة أخرى</button>
+    </div>
+  </div>
+
+  <img src="assets/logo.png" alt="شعار اللعبة" class="game-logo">
+  <button id="mute-btn"><i class="fas fa-volume-high"></i></button>
+
+  <div class="game-container hidden">
+    <div class="progress-bar-container">
+        <div id="progress-bar"></div>
+        <div id="progress-label">السؤال 0 / 20</div>
+    </div>
+    
+     <div class="top-header">
+        <div class="side-panel">
+            <button id="pause-btn"><i class="fas fa-pause"></i></button>
+            <div class="timer-display">
+                <i class="timer-icon fas fa-hourglass-half"></i>
+                <span id="timer-text">00:30</span>
+            </div>
+        </div>
+        <div class="target-number">
+            <h2>ابن الرقم:</h2>
+            <div id="number-to-build">--</div>
+        </div>
+        <div class="side-panel">
+            <div class="coins">
+                <img src="assets/coin.png" alt="عملات">
+                <span id="coins-count">0</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="worm-box">
+      <div class="worm-title">الدودات</div>
+      <div class="worm-counter" id="tens-counter">0</div>
+      <div class="worm-counter" id="ones-counter">0</div>
+      
+      <div class="worm-container">
+        <div class="worm-area">
+          <div class="worm-area-label">الآحاد</div>
+          <div id="blue-worm-container" class="worm-display-area"></div>
+        </div>
+        
+        <div class="worm-separator" style="width: 80%; height: 1px; background: var(--border-color); margin: 0 auto;"></div>
+
+        <div class="worm-area">
+          <div class="worm-area-label">العشرات</div>
+          <div id="red-worms-container" class="worm-display-area"></div>
+        </div>
+      </div>
+      
+      <div class="worm-controls">
+        <button id="add-blue" class="control-btn blue">+</button>
+        <button id="remove-blue" class="control-btn blue">-</button>
+        <button id="add-red" class="control-btn red">+</button>
+        <button id="remove-red" class="control-btn red">-</button>
+      </div>
+    </div>
+    
+    <div class="bottom-section">
+        <div class="houses-section">
+            <div class="house-item">
+                <img src="assets/apple-house.png" class="house" id="blue-house" alt="بيت التفاحة">
+            </div>
+            <div class="house-item">
+                <img src="assets/watermelon-house.png" class="house" id="red-house" alt="بيت البطيخة">
+            </div>
+        </div>
+        <button id="submit" class="submit-btn">تأكيد الإجابة</button>
+    </div>
+  </div>
+  
+  <audio id="sfx-player"></audio>
+  <audio id="voice-player"></audio>
+  <audio id="music-player" loop></audio>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // ============================
+      //  المتغيرات وحالة اللعبة
+      // ============================
+      let redWorms = [], blueWormPieces = 0, coinsLocal = 0, currentNumber = 0;
+      let challengeTimer, supportTimer, timeLeft = 30, isChecking = false;
+      let currentLevel = 0;
+      const TOTAL_QUESTIONS = 20;
+      let playerName = "";
+      let isMuted = false;
+
+      // ============================
+      //  عناصر الواجهة
+      // ============================
+      const elements = {
+        startScreen: document.getElementById('start-screen'),
+        startBtn: document.getElementById('start-btn'),
+        playerNameInput: document.getElementById('player-name'),
+        pauseScreen: document.getElementById('pause-screen'),
+        resumeBtn: document.querySelector('.resume-btn'),
+        celebrationScreen: document.getElementById('celebration-screen'),
+        playerNameFinal: document.getElementById('player-name-final'),
+        playAgainBtn: document.getElementById('play-again-btn'),
+        gameContainer: document.querySelector('.game-container'),
+        progressBar: document.getElementById('progress-bar'),
+        progressLabel: document.getElementById('progress-label'),
+        numberToBuild: document.getElementById('number-to-build'),
+        coinsCount: document.getElementById('coins-count'),
+        coinsCounterElement: document.querySelector('.coins'),
+        tensCounter: document.getElementById('tens-counter'),
+        onesCounter: document.getElementById('ones-counter'),
+        redWormsContainer: document.getElementById('red-worms-container'),
+        blueWormContainer: document.getElementById('blue-worm-container'),
+        redHouse: document.getElementById('red-house'),
+        blueHouse: document.getElementById('blue-house'),
+        submitBtn: document.getElementById('submit'),
+        addRedBtn: document.getElementById('add-red'),
+        removeRedBtn: document.getElementById('remove-red'),
+        addBlueBtn: document.getElementById('add-blue'),
+        removeBlueBtn: document.getElementById('remove-blue'),
+        timerText: document.getElementById('timer-text'),
+        pauseBtn: document.getElementById('pause-btn'),
+        voicePlayer: document.getElementById('voice-player'),
+        sfxPlayer: document.getElementById('sfx-player'),
+        musicPlayer: document.getElementById('music-player'),
+        muteBtn: document.getElementById('mute-btn'),
+      };
+      
+      const sfxMap = { pop: 'assets/sounds/pop.mp3', woosh: 'assets/sounds/woosh.mp3', correct: 'assets/sounds/correct.mp3', wrong: 'assets/sounds/wrong.mp3', coin: 'assets/sounds/coin.mp3' };
+      const voicePaths = {
+        correct: ['assets/voices/correct answer1.mp3', 'assets/voices/correct answer2.mp3', 'assets/voices/correct answer3.mp3', 'assets/voices/correct answer4.mp3'],
+        start: ['assets/voices/start1.mp3', 'assets/voices/start2.mp3', 'assets/voices/start3.mp3'],
+        support: ['assets/voices/support1.mp3', 'assets/voices/support2.mp3', 'assets/voices/support3.mp3'],
+        timeClose: ['assets/voices/timeclose1.mp3', 'assets/voices/timeclose2.mp3', 'assets/voices/timeclose3.mp3'],
+        timeUp: ['assets/voices/timeup1.mp3', 'assets/voices/timeup2.mp3'],
+        wrong: ['assets/voices/wrong answer1.mp3', 'assets/voices/wrong answer2.mp3', 'assets/voices/wrong answer3.mp3']
+      };
+
+      // ============================
+      //  دوال الصوت والتأثيرات
+      // ============================
+      function playSfx(type) { if (!isMuted && sfxMap[type]) { elements.sfxPlayer.src = sfxMap[type]; elements.sfxPlayer.play().catch(()=>{}); } }
+      let isVoicePlaying = false;
+      let lastVoiceIndexes = {};
+      elements.voicePlayer.onended = () => { isVoicePlaying = false; };
+      function playRandomVoice(type) {
+        if (isMuted || isVoicePlaying || !voicePaths[type] || voicePaths[type].length === 0) return;
+        const voices = voicePaths[type];
+        let randomIndex;
+        if (voices.length === 1) { randomIndex = 0; } 
+        else {
+            const lastIndex = lastVoiceIndexes[type];
+            do { randomIndex = Math.floor(Math.random() * voices.length); } while (randomIndex === lastIndex);
+            lastVoiceIndexes[type] = randomIndex;
+        }
+        isVoicePlaying = true;
+        elements.voicePlayer.src = voices[randomIndex];
+        elements.voicePlayer.play().catch(() => { isVoicePlaying = false; });
+        setTimeout(() => { isVoicePlaying = false; }, 4000);
+      }
+      function toggleMute() {
+        isMuted = !isMuted;
+        elements.musicPlayer.muted = isMuted;
+        elements.sfxPlayer.muted = isMuted;
+        elements.voicePlayer.muted = isMuted;
+        elements.muteBtn.innerHTML = `<i class="fas ${isMuted ? 'fa-volume-mute' : 'fa-volume-high'}"></i>`;
+      }
+
+      function createWinParticles() {
+        for (let i = 0; i < 25; i++) {
+          const p = document.createElement('div');
+          p.className = 'win-particle';
+          const size = Math.random() * 8 + 4;
+          p.style.width = `${size}px`;
+          p.style.height = `${size}px`;
+          p.style.background = `hsl(${Math.random() * 360}, 100%, 75%)`;
+          const angle = Math.random() * 360;
+          const radius = Math.random() * 120 + 50;
+          const x = Math.cos(angle * Math.PI / 180) * radius;
+          const y = Math.sin(angle * Math.PI / 180) * radius;
+          p.style.setProperty('--x', `${x}px`);
+          p.style.setProperty('--y', `${y}px`);
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 800);
+        }
+      }
+      
+      // ============================
+      //  دوال عرض وتحديث اللعبة
+      // ============================
+      function updateDisplay() { /* ... */ } // (الكود هنا لم يتغير)
+      function updateWormDisplay() { /* ... */ } // (الكود هنا لم يتغير)
+      function addRedWorm() { /* ... */ } // (الكود هنا لم يتغير)
+      function removeRedWorm() { /* ... */ } // (الكود هنا لم يتغير)
+      function addBlueWorm() { /* ... */ } // (الكود هنا لم يتغير)
+      function removeBlueWorm() { /* ... */ } // (الكود هنا لم يتغير)
+      function checkAnswer() { /* ... */ } // (الكود هنا لم يتغير)
+      function generateRandomNumber() { /* ... */ } // (الكود هنا لم يتغير)
+      function resetRound() { /* ... */ } // (الكود هنا لم يتغير)
+      
+      // ============================
+      //  المنطق الرئيسي للعبة
+      // ============================
+      
+      function moveWormToHouse(wormEl, houseEl) {
+        return new Promise(resolve => {
+            if (!wormEl || wormEl.innerHTML.trim() === '') return resolve();
+            
+            const wormRect = wormEl.getBoundingClientRect();
+            const houseRect = houseEl.getBoundingClientRect();
+            const clone = wormEl.cloneNode(true);
+            
+            Object.assign(clone.style, {
+                position: 'fixed', left: `${wormRect.left}px`, top: `${wormRect.top}px`,
+                width: `${wormRect.width}px`, height: `${wormRect.height}px`,
+                zIndex: 999, transition: 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)', margin: 0
+            });
+            document.body.appendChild(clone);
+            wormEl.style.opacity = '0';
+            
+            setTimeout(() => {
+                const tx = houseRect.left - wormRect.left + (houseRect.width - wormRect.width) / 2;
+                const ty = houseRect.top - wormRect.top + (houseRect.height - wormRect.height) / 2;
+                clone.style.transform = `translate(${tx}px, ${ty}px) scale(0.3)`;
+                clone.style.opacity = '0';
+            }, 50);
+            
+            setTimeout(() => { clone.remove(); resolve(); }, 850);
+        });
+      }
+
+      function animateCoins() {
+        playSfx('coin');
+        const coinsRect = elements.coinsCounterElement.getBoundingClientRect();
+        const targetX = coinsRect.left + coinsRect.width / 2;
+        const targetY = coinsRect.top + coinsRect.height / 2;
+        
+        for (let i = 0; i < 10; i++) {
+            const startHouse = Math.random() > 0.5 ? elements.redHouse : elements.blueHouse;
+            const startRect = startHouse.getBoundingClientRect();
+            const startX = startRect.left + startRect.width / 2;
+            const startY = startRect.top + startRect.height / 2;
+
+            const coin = document.createElement('div');
+            coin.className = 'flying-coin';
+            coin.style.left = `${startX}px`;
+            coin.style.top = `${startY}px`;
+            document.body.appendChild(coin);
+            
+            setTimeout(() => {
+                coin.style.left = `${targetX}px`;
+                coin.style.top = `${targetY}px`;
+                coin.style.transform = 'scale(0.5)';
+                coin.style.opacity = '0';
+                setTimeout(() => coin.remove(), 1000);
+            }, i * 50);
+        }
+      }
+
+      function handleCorrectAnswer() {
+        stopTimers();
+        playSfx('correct');
+        createWinParticles();
+        setTimeout(() => playRandomVoice('correct'), 300);
+
+        Promise.all([
+            moveWormToHouse(elements.redWormsContainer, elements.redHouse),
+            moveWormToHouse(elements.blueWormContainer, elements.blueHouse)
+        ]).then(() => {
+            animateCoins();
+            setTimeout(() => {
+                coinsLocal += 10;
+                elements.coinsCount.textContent = coinsLocal;
+                elements.coinsCounterElement.style.animation = 'pulse 0.5s ease';
+                setTimeout(() => elements.coinsCounterElement.style.animation = '', 500);
+
+                currentLevel++;
+                if (currentLevel > TOTAL_QUESTIONS) {
+                    setTimeout(showCelebrationScreen, 1000);
+                } else {
+                    setTimeout(resetRound, 1000);
+                }
+            }, 800);
+        });
+      }
+      
+      function handleWrongAnswer() {
+        playSfx('wrong');
+        playRandomVoice('wrong');
+        elements.gameContainer.classList.add('shake');
+        setTimeout(() => {
+          elements.gameContainer.classList.remove('shake');
+          isChecking = false;
+        }, 1500);
+      }
+
+      function handleTimesUp() {
+          stopTimers();
+          playRandomVoice('timeUp');
+          elements.gameContainer.classList.add('shake');
+          const flash = document.createElement('div');
+          flash.className = 'times-up-flash';
+          document.body.appendChild(flash);
+          setTimeout(() => {
+              flash.remove();
+              elements.gameContainer.classList.remove('shake');
+              resetRound();
+          }, 2000);
+      }
+      
+      // ... باقي دوال اللعبة مثل resetRound, startChallengeTimer, إلخ، تبقى كما هي
+      // سأقوم بإعادة إدراجها هنا كاملة للتأكد من عدم وجود نقص
+      
+      updateDisplay = function () {
+        elements.numberToBuild.textContent = currentNumber;
+        elements.coinsCount.textContent = coinsLocal;
+        elements.tensCounter.textContent = redWorms.length;
+        elements.onesCounter.textContent = blueWormPieces;
+        updateWormDisplay();
+      }
+      
+      updateWormDisplay = function () {
+        elements.redWormsContainer.innerHTML = '';
+        redWorms.forEach(() => {
+            const group = document.createElement('div'); group.className = 'red-worm-group';
+            const head = document.createElement('div'); head.className = 'red-worm-head'; group.appendChild(head);
+            const body = document.createElement('div'); body.className = 'red-worm-body';
+            for (let i = 0; i < 9; i++) { const p = document.createElement('div'); p.className = 'worm-piece red'; body.appendChild(p); }
+            group.appendChild(body); elements.redWormsContainer.appendChild(group);
+        });
+        elements.blueWormContainer.innerHTML = '';
+        if (blueWormPieces > 0) {
+            const head = document.createElement('div'); head.className = 'worm-piece blue-head-piece'; elements.blueWormContainer.appendChild(head);
+            for (let i = 0; i < blueWormPieces; i++) {
+                const piece = document.createElement('div'); piece.className = 'worm-piece blue';
+                elements.blueWormContainer.appendChild(piece);
+            }
+        }
+      }
+      
+      addRedWorm = function () { if (!isChecking && redWorms.length < 6) { redWorms.push({}); playSfx('pop'); updateDisplay(); } }
+      removeRedWorm = function () { if (!isChecking && redWorms.length > 0) { redWorms.pop(); playSfx('woosh'); updateDisplay(); } }
+      addBlueWorm = function () { if (!isChecking && blueWormPieces < 9) { blueWormPieces++; playSfx('pop'); updateDisplay(); } }
+      removeBlueWorm = function () { if (!isChecking && blueWormPieces > 0) { blueWormPieces--; playSfx('woosh'); updateDisplay(); } }
+      
+      checkAnswer = function () {
+        if (isChecking) return;
+        isChecking = true;
+        if ((redWorms.length * 10 + blueWormPieces) === currentNumber) { handleCorrectAnswer(); } else { handleWrongAnswer(); }
+      }
+
+      generateRandomNumber = function () {
+        const tens = (Math.floor(Math.random() * 6) + 1) * 10;
+        const ones = Math.floor(Math.random() * 9) + 1;
+        return tens + ones;
+      }
+      
+      resetRound = function () {
+        updateProgressBar();
+        currentNumber = generateRandomNumber();
+        redWorms = []; blueWormPieces = 0;
+        document.querySelectorAll('.worm-display-area').forEach(el => el.style.opacity = '1');
+        updateDisplay();
+        isChecking = false;
+        startChallengeTimer();
+        setTimeout(() => playRandomVoice('start'), 700);
+      }
+      
+      function formatTime(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+      function stopTimers() { clearInterval(challengeTimer); clearInterval(supportTimer); }
+
+      function startChallengeTimer(isResuming = false) {
+        stopTimers();
+        if (!isResuming) { timeLeft = 30; }
+        elements.timerText.textContent = formatTime(timeLeft);
+        let timeCloseSoundPlayed = timeLeft <= 10;
+        if(timeLeft <= 10) elements.timerText.parentElement.classList.add('warning');
+        else elements.timerText.parentElement.classList.remove('warning');
+        challengeTimer = setInterval(() => {
+          timeLeft--;
+          elements.timerText.textContent = formatTime(timeLeft);
+          if (timeLeft <= 10 && !timeCloseSoundPlayed) { playRandomVoice('timeClose'); timeCloseSoundPlayed = true; elements.timerText.parentElement.classList.add('warning'); }
+          if (timeLeft <= 0) handleTimesUp();
+        }, 1000);
+        supportTimer = setInterval(() => playRandomVoice('support'), 15000);
+      }
+
+      function pauseGame() { stopTimers(); elements.musicPlayer.pause(); elements.pauseScreen.classList.remove('hidden'); }
+      function resumeGame() { elements.pauseScreen.classList.add('hidden'); if (!isMuted) elements.musicPlayer.play().catch(()=>{}); startChallengeTimer(true); }
+
+      function updateProgressBar() {
+        const progress = Math.min((currentLevel / TOTAL_QUESTIONS) * 100, 100);
+        elements.progressBar.style.width = `${progress}%`;
+        elements.progressLabel.textContent = `السؤال ${Math.min(currentLevel, TOTAL_QUESTIONS)} / ${TOTAL_QUESTIONS}`;
+      }
+      
+      function showCelebrationScreen() {
+          elements.gameContainer.classList.add('hidden');
+          elements.playerNameFinal.textContent = playerName;
+          elements.celebrationScreen.classList.remove('hidden');
+          for (let i = 0; i < 50; i++) {
+              const confetti = document.createElement('div');
+              confetti.className = 'confetti';
+              confetti.style.left = Math.random() * 100 + 'vw';
+              confetti.style.animationDelay = Math.random() * 4 + 's';
+              confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+              elements.celebrationScreen.appendChild(confetti);
+          }
+      }
+
+      function startGame() {
+        playerName = elements.playerNameInput.value.trim();
+        if (playerName === "") { alert("من فضلك أدخل اسمك لتبدأ اللعبة!"); return; }
+        elements.startScreen.classList.add('hidden');
+        elements.gameContainer.classList.remove('hidden');
+        elements.musicPlayer.src = 'assets/sounds/music.mp3';
+        elements.musicPlayer.volume = 0.3;
+        if(!isMuted) elements.musicPlayer.play().catch(()=>{});
+        currentLevel = 1;
+        coinsLocal = 0;
+        resetRound();
+      }
+
+      function setupEventListeners() {
+        elements.startBtn.addEventListener('click', startGame);
+        elements.playAgainBtn.addEventListener('click', () => window.location.reload());
+        elements.pauseBtn.addEventListener('click', pauseGame);
+        elements.resumeBtn.addEventListener('click', resumeGame);
+        document.addEventListener('visibilitychange', () => { if (document.hidden && currentLevel > 0 && currentLevel <= TOTAL_QUESTIONS) { pauseGame(); } });
+        elements.addRedBtn.addEventListener('click', addRedWorm);
+        elements.removeRedBtn.addEventListener('click', removeRedWorm);
+        elements.addBlueBtn.addEventListener('click', addBlueWorm);
+        elements.removeBlueBtn.addEventListener('click', removeBlueWorm);
+        elements.submitBtn.addEventListener('click', checkAnswer);
+        elements.muteBtn.addEventListener('click', toggleMute);
+      }
+
+      setupEventListeners();
+    });
+  </script>
+</body>
+</html>
